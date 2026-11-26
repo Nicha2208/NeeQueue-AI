@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <!-- หน้าแดชบอร์ดใช้ Chart.js วาดกราฟ และ dashboard.js โหลดข้อมูลจาก API -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b120c">
+  <title>NeeQueue — แดชบอร์ดภาพรวม</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <!-- ส่วนหัวเชื่อมกลับหน้าหลักและระบุหน้าที่กำลังเปิด -->
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="NeeQueue กลับหน้าหลัก">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-name">Nee<span>Queue</span></span>
+    </a>
+    <div class="topbar-caption">ข้อมูลอุทยานและแนวโน้มผู้เข้าชม</div>
+    <a class="topbar-link" href="index.html">กลับหน้าแผนที่</a>
+    <div class="topbar-status"><span></span> ภาพรวมข้อมูล</div>
+  </header>
+
+  <main class="dashboard">
+    <!-- ชื่อหน้าและตัวเลือกวันที่สำหรับคำนวณอันดับ -->
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">NATIONAL PARKS · DATA OVERVIEW</p>
+        <h1>แดชบอร์ดภาพรวม</h1>
+        <p class="page-description">สำรวจสถิติผู้เข้าชม ผลประเมินโมเดล และแนวโน้มความหนาแน่นจากข้อมูลใน NeeQueue</p>
+      </div>
+      <label class="date-filter">
+        <span>วันที่ใช้จัดอันดับ</span>
+        <input id="ranking-date" type="date">
+      </label>
+    </section>
+
+    <div id="dashboard-status" class="status-banner" role="status">กำลังโหลดข้อมูลแดชบอร์ด...</div>
+
+    <!-- กราฟผลประเมินโมเดลและแนวโน้มสถิติรายเดือน -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">VISITOR TRENDS</p>
+          <h2>แนวโน้มผู้เข้าชม</h2>
+        </div>
+       
+      </div>
+      <div class="chart-grid">
+        <article class="chart-card">
+          <div class="card-heading">
+            <div>
+              <h3>Actual vs Predicted</h3>
+              <p id="actual-predicted-note">ผลทดสอบแบบ holdout แยกตามเดือน</p>
+            </div>
+            <div class="season-legend" aria-label="ช่วงฤดูกาล">
+              <span><i class="legend-high"></i> High season</span>
+              <span><i class="legend-low"></i> Low season</span>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="actual-predicted-chart" aria-label="กราฟเปรียบเทียบผู้เข้าชมจริงกับค่าทำนาย"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="card-heading">
+            <div>
+              <h3>แนวโน้มรายเดือน 6 ปีงบประมาณ</h3>
+              <p>รวมผู้เข้าชมจากอุทยานที่มีสถิติในแต่ละปี</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="fiscal-trend-chart" aria-label="กราฟแนวโน้มผู้เข้าชมแยกตามปีงบประมาณ"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ตารางอันดับถูกเติมจาก API ตามวันที่ที่เลือกด้านบน -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">CROWD WATCH</p>
+          <h2>จัดอันดับความหนาแน่น</h2>
+        </div>
+        <span id="ranking-meta" class="section-note">กำลังคำนวณจากข้อมูล NeeQueue</span>
+      </div>
+      <div class="ranking-grid">
+        <article class="table-card">
+          <div class="card-heading">
+            <div><h3>Top 5 ความหนาแน่นสูง</h3><p>ตรวจสอบก่อนวางแผนเดินทาง</p></div>
+            <span class="badge badge-warn">ควรตรวจสอบ</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>อันดับ</th><th>อุทยาน</th><th>คน/วัน (ประมาณ)</th><th>เทียบกับความจุ</th></tr></thead>
+              <tbody id="high-density-rows"><tr><td colspan="4" class="empty-row">กำลังโหลด...</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="table-card">
+          <div class="card-heading">
+            <div><h3>Unseen คนน้อยน่าเที่ยว</h3><p>อุทยานในกลุ่ม Hidden ที่ข้อมูลรองรับ</p></div>
+            <span class="badge badge-good">ตัวเลือก</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>อันดับ</th><th>อุทยาน</th><th>คน/วัน (ประมาณ)</th><th>เทียบกับความจุ</th></tr></thead>
+              <tbody id="unseen-rows"><tr><td colspan="4" class="empty-row">กำลังโหลด...</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- แสดงที่มาข้อมูลและเวลาที่ API สร้างผลแดชบอร์ด -->
+    <footer class="dashboard-footer">
+      <span>แหล่งข้อมูล: สถิติผู้เข้าชมอุทยานและผลประเมินโมเดลภายใน NeeQueue</span>
+      <span id="generated-at">—</span>
+    </footer>
+  </main>
+</body>
+</html>

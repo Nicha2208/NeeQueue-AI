@@ -1,0 +1,46 @@
+
+{
+  "selected_model": "XGBoost",
+  "selection_rule": "lowest validation MAE on FY 2568",
+  "training_period": {
+    "first_fiscal_year": 2565,
+    "last_fiscal_year": 2569,
+    "rows": 7847
+  },
+  "evaluation": {
+    "Random Forest": {
+      "validation_fy_2568": {
+        "rows": 1596,
+        "mae_visitors": 3356.931156640314,
+        "rmse_visitors": 9492.878750818798,
+        "mape_percent_nonzero": 85.49459269586156,
+        "r2": 0.8782493635217924
+      },
+      "test_fy_2569": {
+        "rows": 1463,
+        "mae_visitors": 3627.3612696025075,
+        "rmse_visitors": 8688.266528735361,
+        "mape_percent_nonzero": 192.0451894449863,
+        "r2": 0.9134416539254469
+      }
+    },
+    "XGBoost": {
+      "validation_fy_2568": {
+        "rows": 1596,
+        "mae_visitors": 3238.770637837269,
+        "rmse_visitors": 9396.74038404696,
+        "mape_percent_nonzero": 236.5754599311447,
+        "r2": 0.8807029157888823
+      },
+      "test_fy_2569": {
+        "rows": 1463,
+        "mae_visitors": 3546.0098620458407,
+        "rmse_visitors": 9129.40102754453,
+        "mape_percent_nonzero": 371.44424062864243,
+        "r2": 0.9044287539031134
+      }
+    }
+  },
+  "weather_source": "Open-Meteo Archive API; daily historical reanalysis at each park coordinate",
+  "test_note": "FY 2569 test uses observed historical archive weather and prior-year visitor lag. Future app forecasts use historical weather climatology, not a live weather forecast."
+}

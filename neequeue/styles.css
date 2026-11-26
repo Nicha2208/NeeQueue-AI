@@ -1,0 +1,497 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap');
+
+/* สไตล์หน้าแผนที่และแผงเครื่องมือ; ตัวแปรธีมด้านล่างถูกใช้ซ้ำในทุก widget */
+:root {
+  color-scheme: dark;
+  --bg: #0b120c;
+  --panel: #131d15;
+  --panel-raised: #1c2819;
+  --green: #84cc16;
+  --green-deep: #65a30d;
+  --text: #f1f2e9;
+  --muted: #9ca792;
+  --line: #243527;
+  --orange: #eaa449;
+  --red: #e56a58;
+  --font: 'DM Sans', 'IBM Plex Sans Thai', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* โครงหน้าหลักล็อกความสูงไว้เพื่อให้แผนที่และแผงด้านข้างเลื่อนแยกกัน */
+html, body { width: 100%; min-width: 320px; height: 100%; margin: 0; }
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input { font: inherit; }
+button { color: inherit; }
+
+/* แถบแบรนด์และลิงก์นำทางที่อยู่ด้านบนของหน้า */
+.topbar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 25px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 72% -120%, rgba(124, 174, 84, .12), transparent 55%),
+    #121a11;
+  position: relative;
+  z-index: 500;
+}
+
+.brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--green);
+  color: #142010;
+  font-weight: 700;
+  font-size: 19px;
+  transform: rotate(-5deg);
+}
+.brand-name { font-size: 21px; font-weight: 700; letter-spacing: .07em; }
+.brand-name span { color: var(--green); }
+.topbar-caption { color: #b8c1ae; font-size: 12px; border-left: 1px solid var(--line); padding-left: 15px; }
+.topbar-status {
+  margin-left: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #cdd5c3;
+  font-size: 11px;
+}
+.topbar-link {
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 1px solid rgba(132, 204, 22, .35);
+  border-radius: 999px;
+  color: var(--green);
+  font-size: 11px;
+  text-decoration: none;
+  transition: background .18s ease, color .18s ease;
+}
+.topbar-link:hover { color: #172111; background: var(--green); }
+.topbar-status span, .footer-mark { color: var(--green); font-size: 10px; margin-right: 5px; }
+
+/* แบ่งพื้นที่ระหว่างแผนที่กับแผงเครื่องมือ และวางกล่องค้นหาทับบนแผนที่ */
+.workspace { height: calc(100% - 64px); display: grid; grid-template-columns: minmax(0, 1fr) 390px; }
+.map-panel { min-width: 0; min-height: 0; position: relative; background: #0a2224; overflow: hidden; }
+#thailand-map { position: absolute; inset: 0; z-index: 1; background: #0b2021; }
+.map-search {
+  position: absolute;
+  z-index: 400;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(450px, calc(100% - 40px));
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 14px;
+  border: 1px solid rgba(208, 223, 194, .2);
+  border-radius: 12px;
+  background: rgba(17, 25, 17, .94);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, .35);
+}
+.search-icon { color: var(--green); font-size: 22px; line-height: 1; transform: rotate(-20deg); }
+.map-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 13px; }
+.map-search input::placeholder { color: #899282; }
+.search-shortcut { color: #87917e; font-size: 14px; }
+.map-caption {
+  position: absolute;
+  z-index: 400;
+  left: 18px;
+  bottom: 17px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid rgba(218, 228, 204, .16);
+  border-radius: 10px;
+  background: rgba(17, 25, 17, .92);
+  color: #e8ecdf;
+  font-size: 11px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+}
+.map-caption-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px rgba(147, 237, 112, .75); }
+.caption-divider { height: 14px; width: 1px; background: var(--line); }
+.map-credit { position: absolute; z-index: 400; right: 8px; bottom: 4px; padding: 3px 6px; border-radius: 3px; color: #d1d8cb; background: rgba(13, 20, 14, .75); font: 10px Arial, sans-serif; }
+
+/* แผงข้าง เมนูแท็บ และการ์ดอุทยานที่แนะนำ */
+.side-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--panel);
+  border-left: 1px solid rgba(212, 226, 199, .12);
+  box-shadow: -14px 0 35px rgba(0, 0, 0, .17);
+  position: relative;
+  z-index: 450;
+}
+.panel-intro { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 24px 22px 17px; }
+.eyebrow, .section-kicker { margin: 0 0 7px; color: #8ead78; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
+.panel-intro h1 { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -.02em; }
+.intro-copy { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.intro-copy p { margin: 4px 0 0; }
+.intro-copy p:first-child { margin-top: 0; }
+.intro-copy strong { color: #dfe9d6; font-weight: 600; }
+.density-copy { color: var(--green); }
+.action-copy { color: #a6d69a; font-weight: 600; }
+.intro-icon { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(147, 237, 112, .22); border-radius: 12px; color: var(--green); font-size: 22px; background: rgba(147, 237, 112, .06); }
+
+.tabbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 16px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: #10170f; }
+.tab {
+  min-height: 39px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a6af9c;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: #172111; background: var(--green); font-weight: 700; box-shadow: 0 3px 12px rgba(147, 237, 112, .15); }
+.tab-icon { margin-right: 5px; font-size: 13px; }
+
+.tab-panel { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 23px 22px 20px; scrollbar-color: #394632 transparent; scrollbar-width: thin; }
+.tab-panel.active { display: block; }
+.recommend-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 15px;
+}
+.region-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .025);
+  color: #b7c0ad;
+  font-size: 11px;
+  cursor: pointer;
+}
+.region-chip.active {
+  border-color: rgba(147, 237, 112, .55);
+  background: var(--green);
+  color: #172111;
+  font-weight: 700;
+}
+.recommend-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: #8f9c85;
+  font-size: 10px;
+}
+.recommend-list { display: grid; gap: 12px; }
+.recommend-card {
+  padding: 16px;
+  border: 1px solid rgba(188, 205, 173, .16);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(147, 237, 112, .04), transparent 35%),
+    #171f15;
+}
+.recommend-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.recommend-card-heading h2 {
+  margin: 0;
+  color: #edf3e8;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.season-badge {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.season-badge.high {
+  border-color: rgba(255, 105, 92, .8);
+  background: rgba(229, 106, 88, .12);
+  color: #ff9285;
+}
+.season-badge.low {
+  border-color: rgba(147, 237, 112, .55);
+  background: rgba(147, 237, 112, .12);
+  color: var(--green);
+}
+.season-badge.info {
+  border-color: rgba(196, 213, 179, .24);
+  background: rgba(196, 213, 179, .07);
+  color: #b7c0ad;
+}
+.recommend-subtitle {
+  margin: 5px 0 10px;
+  color: #95ed78;
+  font-size: 11px;
+  font-weight: 500;
+}
+.recommend-detail {
+  margin: 3px 0;
+  color: #c3cbb8;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.recommend-action {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #263025;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.recommend-action:hover { background: #30402d; }
+.recommend-action span { margin-left: 7px; }
+.recommend-more {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  margin: 16px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #edf2e8;
+  color: #172117;
+  cursor: pointer;
+}
+
+/* ส่วนหัว ฟอร์มเลือกอุทยาน/วันที่ และปุ่มส่งคำขอพยากรณ์ */
+.section-heading { margin-bottom: 22px; }
+.section-kicker { display: block; margin-bottom: 5px; }
+.section-heading h2, .chat-heading h2 { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 600; }
+.section-heading p, .chat-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.field { margin-bottom: 16px; }
+.field label { display: block; margin-bottom: 7px; color: #d7ddcf; font-size: 11px; font-weight: 500; }
+.field input {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid rgba(206, 220, 190, .16);
+  border-radius: 9px;
+  outline: 0;
+  background: #10170f;
+  color: var(--text);
+  font-size: 12px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.field input:focus { border-color: rgba(147, 237, 112, .7); box-shadow: 0 0 0 3px rgba(147, 237, 112, .08); }
+.field input::placeholder { color: #76816f; }
+.field input[type="date"] { color-scheme: dark; }
+.input-wrap { position: relative; }
+.input-wrap > span { position: absolute; z-index: 1; top: 9px; left: 12px; color: var(--green); font-size: 18px; }
+.input-wrap input { padding-left: 38px; }
+.daytype-hint { min-height: 17px; margin-top: 7px; color: var(--muted); font-size: 10px; }
+.daytype-hint .pill, .ref-summary .pill { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(147, 237, 112, .12); color: var(--green); font-size: 10px; font-weight: 600; }
+.btn-primary {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--green);
+  color: #172111;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+.btn-primary:hover { background: #a3f587; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .58; cursor: default; transform: none; }
+.warn { display: none; margin-top: 9px; color: #f28d7d; font-size: 11px; }
+.spinner-row { display: none; align-items: center; gap: 8px; margin-top: 13px; color: #b2c09f; font-size: 11px; }
+.spinner { width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid #35412f; border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.result-card { display: none; margin-top: 15px; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #10170f; font-size: 12px; line-height: 1.75; }
+.result-card table { width: 100%; margin: 9px 0; border-collapse: collapse; font-size: 11px; }
+.result-card th, .result-card td { padding: 7px 5px; border-bottom: 1px solid var(--line); text-align: left; }
+.result-card p { margin: 0 0 10px; }
+.result-card .result-heading { margin: 13px 0 6px; color: var(--green); font-size: 13px; font-weight: 600; }
+.result-card .result-heading:first-child { margin-top: 0; }
+.result-card hr { border: 0; border-top: 1px dashed var(--line); margin: 11px 0; }
+
+/* รูปแบบผลพยากรณ์ รวมแถบสัดส่วนความจุและการ์ด Hidden Radar */
+.forecast-result { display: grid; gap: 11px; }
+.forecast-title { display: grid; gap: 3px; padding: 0 0 10px; border-bottom: 1px solid var(--line); }
+.forecast-title .section-kicker { margin: 0; }
+.forecast-title strong { color: #edf2e7; font-size: 14px; }
+.forecast-date { color: var(--muted); font-size: 10px; }
+.forecast-block { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255, 255, 255, .018); }
+.forecast-block h3, .forecast-radar h3 { margin: 0; font-size: 12px; font-weight: 600; }
+.forecast-weather-values { margin: 7px 0 2px !important; color: #ecf3e5; font-size: 14px; font-weight: 600; }
+.forecast-muted { margin: 4px 0 0 !important; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.forecast-crowd-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.density-badge { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 700; }
+.density-critical { color: #ff9386; background: rgba(229, 106, 88, .16); }
+.density-high { color: #ffc77c; background: rgba(234, 164, 73, .15); }
+.density-medium { color: #e5d586; background: rgba(229, 213, 134, .13); }
+.density-low { color: var(--green); background: rgba(147, 237, 112, .13); }
+.capacity-meter { margin-top: 8px; }
+.capacity-track { height: 7px; overflow: hidden; border-radius: 999px; background: #2b3527; }
+.capacity-fill { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.capacity-fill.density-high { background: var(--orange); }
+.capacity-fill.density-critical { background: var(--red); }
+.capacity-fill.density-medium { background: #d8c76c; }
+.capacity-labels { margin-top: 5px; color: #aab49f; font-size: 9px; }
+.forecast-radar { padding: 12px; border: 1px solid rgba(147, 237, 112, .17); border-radius: 10px; background: rgba(147, 237, 112, .035); }
+.forecast-radar.radar-triggered { border-color: rgba(234, 164, 73, .4); background: rgba(234, 164, 73, .045); }
+.forecast-radar h3 { margin-top: 3px; }
+.radar-triggered > .section-kicker { color: #e6aa61; }
+.gem-card { display: grid; gap: 4px; margin-top: 9px; padding: 10px; border: 1px solid rgba(147, 237, 112, .16); border-radius: 8px; background: #111a10; }
+.gem-name { color: var(--green); font-size: 12px; }
+.gem-location, .gem-metrics, .gem-scenery, .gem-weather, .gem-impact, .gem-estimate-note { color: #c4cdbb; font-size: 9px; line-height: 1.55; }
+.gem-metrics { color: #e3d68d; }
+.gem-impact { color: #a6d79a; }
+.gem-estimate-note, .prototype-note { color: #85917b; font-size: 9px; line-height: 1.55; }
+.prototype-note { margin: 0 !important; padding: 1px 2px; }
+.gem-action { justify-self: start; margin-top: 4px; padding: 6px 8px; border: 1px solid rgba(147, 237, 112, .35); border-radius: 7px; background: transparent; color: var(--green); font-size: 9px; cursor: pointer; }
+.gem-action:hover { background: rgba(147, 237, 112, .1); }
+.gem-action:disabled { opacity: .5; cursor: default; }
+.hint-card { display: flex; gap: 9px; align-items: flex-start; margin-top: 18px; padding: 11px 12px; border: 1px solid rgba(147, 237, 112, .14); border-radius: 9px; background: rgba(147, 237, 112, .045); color: #aebba2; font-size: 10px; line-height: 1.6; }
+.hint-card > span:first-child { color: var(--green); }
+.ref-summary { margin-bottom: 15px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #10170f; color: #d4ddcb; font-size: 11px; line-height: 1.8; }
+.ref-summary .label { display: block; margin-bottom: 3px; color: #91a083; font-size: 10px; }
+.ref-summary strong { color: var(--green); }
+
+/* พื้นที่แชต รายการคำถามตัวอย่าง ฟองข้อความ และช่องพิมพ์ */
+.chat-panel { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
+.chat-panel.active { display: flex; }
+.chat-heading { flex: 0 0 auto; padding: 23px 22px 15px; }
+.chat-suggestions { flex: 0 0 auto; display: flex; gap: 7px; overflow-x: auto; padding: 0 18px 10px; scrollbar-width: none; }
+.chat-suggestions::-webkit-scrollbar { display: none; }
+.chat-suggestions button { flex: 0 0 auto; border: 1px solid rgba(206, 220, 190, .16); border-radius: 999px; padding: 7px 10px; background: #182116; color: #cbd6c2; font: inherit; font-size: 10px; cursor: pointer; }
+.chat-suggestions button:hover { border-color: rgba(147, 237, 112, .6); color: #e6f5dc; }
+.chat-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 18px 15px; scrollbar-color: #394632 transparent; scrollbar-width: thin; }
+.chat-body { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.bubble { max-width: 88%; padding: 10px 12px; border-radius: 13px; font-size: 11px; line-height: 1.7; }
+.bubble.assistant { align-self: flex-start; border: 1px solid var(--line); border-bottom-left-radius: 4px; background: #202b1d; color: #e4eadd; white-space: pre-line; }
+.bubble.user { align-self: flex-end; margin-left: auto; border-bottom-right-radius: 4px; background: var(--green); color: #172111; }
+.chat-input-row { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px 17px 15px; border-top: 1px solid var(--line); }
+.chat-input-row input { min-width: 0; flex: 1; height: 40px; padding: 0 14px; border: 1px solid rgba(206, 220, 190, .16); border-radius: 999px; outline: 0; background: #10170f; color: var(--text); font-size: 11px; }
+.chat-input-row input:focus { border-color: rgba(147, 237, 112, .65); }
+.chat-send { width: 39px; height: 39px; flex: 0 0 auto; border: 0; border-radius: 50%; background: var(--green); color: #172111; font-size: 15px; cursor: pointer; }
+.chat-send:disabled { opacity: .55; cursor: default; }
+.side-footer { flex: 0 0 auto; display: flex; align-items: center; padding: 11px 18px; border-top: 1px solid var(--line); color: #8e9984; font-size: 9px; line-height: 1.5; }
+.footer-mark { font-size: 7px; }
+
+/* ปรับสีแผนที่ Leaflet ให้เข้ากับธีมมืด พร้อมตกแต่งหมุดและ popup */
+.leaflet-tile-pane { filter: invert(.9) hue-rotate(180deg) brightness(.72) contrast(.88) saturate(.62); }
+.leaflet-control-zoom { margin: 80px 16px 0 0 !important; border: 1px solid rgba(208, 223, 194, .2) !important; box-shadow: 0 5px 18px rgba(0, 0, 0, .35) !important; }
+.leaflet-control-zoom a { width: 34px !important; height: 34px !important; border: 0 !important; background: #172117 !important; color: #e6eddd !important; line-height: 34px !important; }
+.leaflet-control-zoom a:hover { background: #263525 !important; color: var(--green) !important; }
+.leaflet-control-attribution { display: none; }
+.park-marker-wrap { background: transparent; border: 0; }
+.park-marker {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #eaffdf;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 4px rgba(147, 237, 112, .2), 0 0 18px rgba(147, 237, 112, .6);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.park-marker:hover, .park-marker.selected { transform: scale(1.28); box-shadow: 0 0 0 6px rgba(147, 237, 112, .23), 0 0 22px rgba(147, 237, 112, .75); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #172117; color: var(--text); }
+.leaflet-popup-content-wrapper { border: 1px solid rgba(206, 220, 190, .2); border-radius: 10px; }
+.leaflet-popup-content { margin: 11px 14px; font-family: var(--font); font-size: 12px; }
+.leaflet-popup-content strong { color: var(--green); font-size: 13px; }
+.leaflet-popup-content span { color: var(--muted); }
+.leaflet-popup-close-button { color: #c9d2c0 !important; }
+.park-forecast-button {
+  display: block;
+  margin-top: 9px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--green);
+  color: #172111;
+  font: 600 10px var(--font);
+  cursor: pointer;
+}
+.park-forecast-button:hover { background: #a3f587; }
+
+/* ลดความกว้างคอลัมน์และระยะห่างเมื่อแสดงผลบนแท็บเล็ต */
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) 350px; }
+  .panel-intro { padding: 20px 17px 15px; }
+  .tab-panel { padding: 20px 17px; }
+}
+
+/* เปลี่ยนเป็นแผนที่ด้านบนและแผงเครื่องมือด้านล่างบนหน้าจอมือถือ */
+@media (max-width: 700px) {
+  html, body { height: 100%; overflow: hidden; }
+  .topbar { height: 55px; padding: 0 14px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-name { font-size: 18px; }
+  .topbar-caption { display: none; }
+  .topbar-link, .topbar-status { padding: 6px 9px; font-size: 10px; }
+  .workspace { height: calc(100% - 55px); display: flex; flex-direction: column; }
+  .map-panel { flex: 0 0 43%; min-height: 225px; }
+  .map-search { top: 12px; height: 41px; width: calc(100% - 28px); }
+  .map-caption { left: 10px; bottom: 10px; padding: 8px 10px; font-size: 10px; }
+  .map-credit { right: 4px; bottom: 2px; font-size: 8px; }
+  .side-panel { flex: 1 1 57%; min-height: 0; border-top: 1px solid var(--line); border-left: 0; box-shadow: 0 -10px 25px rgba(0, 0, 0, .15); }
+  .panel-intro { padding: 13px 16px 10px; }
+  .panel-intro h1 { font-size: 17px; }
+  .eyebrow { margin-bottom: 3px; font-size: 8px; }
+  .intro-copy { margin-top: 3px; font-size: 10px; }
+  .intro-icon { width: 32px; height: 32px; }
+  .tabbar { margin: 0 12px; }
+  .tab { min-height: 35px; font-size: 11px; }
+  .tab-panel { padding: 16px 16px 14px; }
+  .section-heading { margin-bottom: 15px; }
+  .section-heading h2, .chat-heading h2 { font-size: 16px; }
+  .field { margin-bottom: 11px; }
+  .field input { height: 39px; }
+  .btn-primary { min-height: 40px; }
+  .hint-card { margin-top: 12px; }
+  .side-footer { padding: 8px 14px; }
+  .chat-heading { padding: 16px 16px 9px; }
+  .chat-suggestions { padding: 0 14px 8px; }
+  .chat-scroll { padding: 5px 14px 10px; }
+  .chat-input-row { padding: 9px 12px 11px; }
+  .leaflet-control-zoom { margin: 63px 10px 0 0 !important; }
+}
+
+/* ปรับรายละเอียดเพิ่มเติมสำหรับหน้าจอขนาดเล็กมาก */
+@media (max-width: 380px) {
+  .map-panel { flex-basis: 39%; }
+  .side-panel { flex-basis: 61%; }
+  .map-caption { gap: 6px; }
+  .panel-intro { padding-left: 13px; padding-right: 13px; }
+  .tabbar { margin: 0 9px; }
+  .tab-panel { padding-left: 13px; padding-right: 13px; }
+}

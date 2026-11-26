@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <!-- หน้าหลักใช้ Leaflet สำหรับแผนที่ และ styles.css สำหรับรูปแบบของสามแท็บ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10180f">
+  <title>NeeQueue — แผนที่อุทยานแห่งชาติไทย</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- แถบส่วนหัวแสดงแบรนด์ ระบบนำทางไปแดชบอร์ด และสถานะการสำรวจ -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="NeeQueue หน้าหลัก">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-name">Nee<span>Queue</span></span>
+    </a>
+    <div class="topbar-caption">แผนที่อุทยานแห่งชาติสำหรับนักเดินทาง</div>
+    <a class="topbar-link" href="dashboard.html">แดชบอร์ดภาพรวม</a>
+    <div class="topbar-status"><span></span> สำรวจประเทศไทย</div>
+  </header>
+
+  <main class="workspace">
+    <!-- แผนที่หลัก ช่องค้นหา จำนวนอุทยาน และข้อมูลเครดิตแหล่งพิกัด -->
+    <section class="map-panel" aria-label="แผนที่อุทยานแห่งชาติไทย">
+      <div id="thailand-map" role="application" aria-label="แผนที่ประเทศไทยพร้อมหมุดอุทยาน"></div>
+      <div class="map-search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="map-search" type="search" placeholder="ค้นหาอุทยานแห่งชาติ..." aria-label="ค้นหาอุทยานบนแผนที่">
+        <span class="search-shortcut">⌕</span>
+      </div>
+      <div class="map-caption">
+        <span class="map-caption-dot"></span>
+        แผนที่ประเทศไทย
+        <span class="caption-divider"></span>
+        <span id="park-data-count">กำลังโหลดข้อมูลอุทยาน...</span>
+      </div>
+      <div class="map-credit">พิกัดกรมอุทยานฯ/OSM · หมุดไม่ใช่แนวเขตพื้นที่</div>
+    </section>
+
+    <!-- แผงด้านข้างรวมเมนูพยากรณ์ รายการแนะนำ และผู้ช่วยแชต -->
+    <aside class="side-panel">
+      <div class="panel-intro">
+        <div>
+          <p class="eyebrow">THAILAND NATIONAL PARKS</p>
+          <h1>ออกไปเจอธรรมชาติ</h1>
+        </div>
+        <span class="intro-icon" aria-hidden="true">⌁</span>
+      </div>
+
+      <!-- ปุ่มสลับระหว่างเครื่องมือหลักทั้งสามส่วน -->
+      <nav class="tabbar" aria-label="เมนูหลัก">
+        <button class="tab active" data-tab="1" onclick="switchTab(1)">
+          <span class="tab-icon" aria-hidden="true">◉</span> พยากรณ์
+        </button>
+        <button class="tab" data-tab="2" onclick="switchTab(2)">
+          <span class="tab-icon" aria-hidden="true">✦</span> แนะนำ
+        </button>
+        <button class="tab" data-tab="3" onclick="switchTab(3)">
+          <span class="tab-icon" aria-hidden="true">⌁</span> แชท
+        </button>
+      </nav>
+
+      <!-- Widget 1 รับอุทยานและวันที่เพื่อแสดงความหนาแน่นกับสภาพอากาศ -->
+      <section class="tab-panel active" id="panel-1">
+        <div class="section-heading">
+          <span class="section-kicker">PLAN YOUR VISIT</span>
+          <h2>พยากรณ์ความหนาแน่น</h2>
+          <p>เลือกอุทยานจากแผนที่ หรือพิมพ์ชื่อ แล้วเลือกวันที่ต้องการไป</p>
+        </div>
+        <div class="field">
+          <label for="w1-park">อุทยานแห่งชาติ</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">⌖</span>
+            <input id="w1-park" placeholder="เช่น เขาใหญ่" oninput="syncFromWidget1()">
+          </div>
+        </div>
+        <div class="field">
+          <label for="w1-date">วันที่เดินทาง</label>
+          <input type="date" id="w1-date" oninput="updateDayType('w1'); syncFromWidget1(); if(pendingParkForecast) showParkForecast();">
+          <div class="daytype-hint" id="w1-daytype-hint"></div>
+        </div>
+        <button class="btn-primary" onclick="runWidget1()" id="w1-btn">
+          <span>พยากรณ์ความหนาแน่น</span><span aria-hidden="true">→</span>
+        </button>
+        <div class="warn" id="w1-warn">กรุณากรอกวันที่ต้องการเดินทางก่อน</div>
+        <div class="spinner-row" id="w1-spinner"><div class="spinner"></div>กำลังพยากรณ์...</div>
+        <div class="result-card" id="w1-result"></div>
+        <div class="hint-card"><span aria-hidden="true">ⓘ</span><span>แตะหมุดสีเขียวบนแผนที่เพื่อเลือกอุทยานได้ทันที</span></div>
+      </section>
+
+      <!-- Widget 2 แสดงรายการแนะนำที่กรองตามภูมิภาคและผูกกับวันเดินทาง -->
+      <section class="tab-panel" id="panel-2">
+        <div class="recommend-filters" aria-label="กรองอุทยานตามภูมิภาค">
+          <button type="button" class="region-chip active" data-region="all">ทั้งหมด</button>
+          <button type="button" class="region-chip" data-region="north">ภาคเหนือ</button>
+          <button type="button" class="region-chip" data-region="central">ภาคกลาง</button>
+          <button type="button" class="region-chip" data-region="north-east">ภาคอีสาน</button>
+          <button type="button" class="region-chip" data-region="east">ภาคตะวันออก</button>
+          <button type="button" class="region-chip" data-region="west">ภาคตะวันตก</button>
+          <button type="button" class="region-chip" data-region="south">ภาคใต้</button>
+        </div>
+        <div class="recommend-meta">
+          <span id="recommend-count">แสดง 16 อุทยานในแนะนำ</span>
+          <span id="recommend-date">อ้างอิงวันเดินทาง: ยังไม่ได้เลือก</span>
+        </div>
+        <!-- การ์ดแต่ละใบระบุภูมิภาค จุดเด่น และปุ่มส่งอุทยานไปยัง Widget 1 -->
+        <div class="recommend-list" id="recommend-list">
+          <article class="recommend-card" data-region="north">
+            <div class="recommend-card-heading">
+              <h2>ดอยอินทนนท์</h2>
+              <span class="season-badge info">เลือกวันเพื่อพยากรณ์</span>
+            </div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติดอยอินทนนท์</p>
+            <p class="recommend-detail">ภาคเหนือ · เชียงใหม่</p>
+            <p class="recommend-detail">จุดเด่น: ยอดดอยสูง น้ำตก และเส้นทางศึกษาธรรมชาติ</p>
+            <button type="button" class="recommend-action" data-park="ดอยอินทนนท์">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="north-east">
+            <div class="recommend-card-heading"><h2>ภูกระดึง</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติภูกระดึง</p>
+            <p class="recommend-detail">ภาคอีสาน · เลย</p>
+            <p class="recommend-detail">จุดเด่น: ภูเขายอดตัด จุดชมวิว และเส้นทางเดินป่า</p>
+            <button type="button" class="recommend-action" data-park="ภูกระดึง">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="south">
+            <div class="recommend-card-heading"><h2>เขาสก</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติเขาสก</p>
+            <p class="recommend-detail">ภาคใต้ · สุราษฎร์ธานี</p>
+            <p class="recommend-detail">จุดเด่น: ป่าดิบชื้น ภูเขาหินปูน และเขื่อนเชี่ยวหลาน</p>
+            <button type="button" class="recommend-action" data-park="เขาสก">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="central">
+            <div class="recommend-card-heading">
+              <h2>เขาใหญ่</h2>
+              <span class="season-badge high">หนาแน่นมาก (High Season)</span>
+            </div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติเขาใหญ่</p>
+            <p class="recommend-detail">ภาคกลาง · นครราชสีมา / ปราจีนบุรี · ห่างประมาณ 180 กม.</p>
+            <p class="recommend-detail">บรรยากาศใกล้เคียง: 83% · คนประมาณ 76% ของขีดความสามารถ</p>
+            <p class="recommend-detail">จุดเด่น: น้ำตก ผืนป่า และเส้นทางศึกษาธรรมชาติ</p>
+            <button type="button" class="recommend-action" data-park="เขาใหญ่">
+              เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span>
+            </button>
+          </article>
+          <article class="recommend-card" data-region="east">
+            <div class="recommend-card-heading"><h2>ปางสีดา</h2><span class="season-badge low">คนน้อย สบายๆ</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติปางสีดา</p>
+            <p class="recommend-detail">ภาคตะวันออก · สระแก้ว · ห่างประมาณ 245 กม.</p>
+            <p class="recommend-detail">บรรยากาศใกล้เคียง: 94% · คนประมาณ 26% ของขีดความสามารถ</p>
+            <p class="recommend-detail">จุดเด่น: น้ำตกและผืนป่าตะวันออก</p>
+            <button type="button" class="recommend-action" data-park="ปางสีดา">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="west">
+            <div class="recommend-card-heading"><h2>ไทรโยค</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติไทรโยค</p>
+            <p class="recommend-detail">ภาคตะวันตก · กาญจนบุรี</p>
+            <p class="recommend-detail">จุดเด่น: น้ำตกและเส้นทางธรรมชาติริมแม่น้ำแควน้อย</p>
+            <button type="button" class="recommend-action" data-park="ไทรโยค">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="north">
+            <div class="recommend-card-heading"><h2>ดอยภูคา</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติดอยภูคา</p>
+            <p class="recommend-detail">ภาคเหนือ · น่าน</p>
+            <p class="recommend-detail">จุดเด่น: ภูเขาสูงและเส้นทางชมธรรมชาติ</p>
+            <button type="button" class="recommend-action" data-park="ดอยภูคา">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="north-east">
+            <div class="recommend-card-heading"><h2>ภูเรือ</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติภูเรือ</p>
+            <p class="recommend-detail">ภาคอีสาน · เลย</p>
+            <p class="recommend-detail">จุดเด่น: จุดชมวิวภูเขาและอากาศเย็น</p>
+            <button type="button" class="recommend-action" data-park="ภูเรือ">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="south">
+            <div class="recommend-card-heading"><h2>หมู่เกาะอ่างทอง</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติหมู่เกาะอ่างทอง</p>
+            <p class="recommend-detail">ภาคใต้ · สุราษฎร์ธานี</p>
+            <p class="recommend-detail">จุดเด่น: หมู่เกาะ ทะเล และจุดชมวิว</p>
+            <button type="button" class="recommend-action" data-park="หมู่เกาะอ่างทอง">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="central">
+            <div class="recommend-card-heading"><h2>เอราวัณ</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติเอราวัณ</p>
+            <p class="recommend-detail">ภาคกลาง · กาญจนบุรี</p>
+            <p class="recommend-detail">จุดเด่น: น้ำตกเอราวัณและเส้นทางธรรมชาติ</p>
+            <button type="button" class="recommend-action" data-park="เอราวัณ">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="east">
+            <div class="recommend-card-heading"><h2>เขาแหลมหญ้า - หมู่เกาะเสม็ด</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติเขาแหลมหญ้า - หมู่เกาะเสม็ด</p>
+            <p class="recommend-detail">ภาคตะวันออก · ระยอง</p>
+            <p class="recommend-detail">จุดเด่น: ชายหาดและหมู่เกาะเสม็ด</p>
+            <button type="button" class="recommend-action" data-park="เขาแหลมหญ้า - หมู่เกาะเสม็ด">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="west">
+            <div class="recommend-card-heading"><h2>ทองผาภูมิ</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติทองผาภูมิ</p>
+            <p class="recommend-detail">ภาคตะวันตก · กาญจนบุรี</p>
+            <p class="recommend-detail">จุดเด่น: ผืนป่า ภูเขา และอ่างเก็บน้ำเขื่อนเขาแหลม</p>
+            <button type="button" class="recommend-action" data-park="ทองผาภูมิ">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="north">
+            <div class="recommend-card-heading"><h2>ขุนน่าน</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติขุนน่าน</p>
+            <p class="recommend-detail">ภาคเหนือ · น่าน</p>
+            <p class="recommend-detail">จุดเด่น: ป่าเขาและน้ำตกท่ามกลางธรรมชาติ</p>
+            <button type="button" class="recommend-action" data-park="ขุนน่าน">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="north-east">
+            <div class="recommend-card-heading"><h2>ภูผาม่าน</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติภูผาม่าน</p>
+            <p class="recommend-detail">ภาคอีสาน · ขอนแก่น / เลย</p>
+            <p class="recommend-detail">จุดเด่น: ภูเขาหินปูนและแหล่งท่องเที่ยวถ้ำ</p>
+            <button type="button" class="recommend-action" data-park="ภูผาม่าน">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="south">
+            <div class="recommend-card-heading"><h2>ตะรุเตา</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติตะรุเตา</p>
+            <p class="recommend-detail">ภาคใต้ · สตูล</p>
+            <p class="recommend-detail">จุดเด่น: หมู่เกาะ ทะเล และชายหาด</p>
+            <button type="button" class="recommend-action" data-park="ตะรุเตา">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="recommend-card" data-region="central">
+            <div class="recommend-card-heading"><h2>แก่งกระจาน</h2><span class="season-badge info">เลือกวันเพื่อพยากรณ์</span></div>
+            <p class="recommend-subtitle">อุทยานแห่งชาติแก่งกระจาน</p>
+            <p class="recommend-detail">ภาคกลาง · เพชรบุรี / ประจวบคีรีขันธ์</p>
+            <p class="recommend-detail">จุดเด่น: ผืนป่ามรดกโลกและจุดชมทะเลหมอก</p>
+            <button type="button" class="recommend-action" data-park="แก่งกระจาน">เลือกอุทยานนี้วางแผน <span aria-hidden="true">→</span></button>
+          </article>
+        </div>
+        <button type="button" class="recommend-more" aria-label="แสดงอุทยานเพิ่มเติม">↓</button>
+      </section>
+
+      <!-- Widget 3 จัดวางคำถามแนะนำ ประวัติแชต และช่องส่งข้อความ -->
+      <section class="chat-panel" id="panel-3">
+        <div class="chat-heading">
+          <span class="section-kicker">NEEQUEUE AI</span>
+          <h2>ผู้ช่วยวางแผนเดินทาง</h2>
+          <p>ถามเรื่องอุทยานและการวางแผนได้เลย · ลองแตะคำถามตัวอย่าง</p>
+        </div>
+        <div class="chat-suggestions" aria-label="คำถามแนะนำ">
+          <button type="button" data-chat-prompt="เขาใหญ่พรุ่งนี้คนเยอะไหม">เขาใหญ่พรุ่งนี้คนเยอะไหม</button>
+          <button type="button" data-chat-prompt="แนะนำอุทยานใกล้ทะเล">หาอุทยานใกล้ทะเล</button>
+          <button type="button" data-chat-prompt="มีอุทยานไหนบ้าง">ดูรายชื่ออุทยาน</button>
+        </div>
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="chat-body" id="chat-body"></div>
+        </div>
+        <div class="chat-input-row">
+          <input id="chat-input" placeholder="พิมพ์คำถามของคุณ..." onkeydown="if(event.key==='Enter')sendChat();">
+          <button class="chat-send" onclick="sendChat()" id="chat-send-btn" aria-label="ส่งข้อความ">➤</button>
+        </div>
+      </section>
+
+      <footer class="side-footer">
+        <span class="footer-mark">●</span>
+        <span>ข้อมูลเพื่อการวางแผน · ตรวจสอบประกาศอุทยานก่อนเดินทาง</span>
+      </footer>
+    </aside>
+  </main>
+
+  <!-- โหลดไลบรารีแผนที่ก่อนสคริปต์ที่ใช้วาดแผนที่ จากนั้นโหลดเครื่องมือของแอป -->
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script defer src="js/prompts.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/date-utils.js"></script>
+  <script defer src="js/app.js?v=recommend-page-v3"></script>
+  <script defer src="js/map.js"></script>
+</body>
+</html>
