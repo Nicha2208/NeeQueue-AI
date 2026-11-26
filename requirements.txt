@@ -4,4 +4,7 @@ pandas
 numpy
 joblib
 flask
-gunicorn
+fastapi
+uvicorn
+requests
+python-dotenv
