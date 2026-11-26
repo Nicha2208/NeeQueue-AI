@@ -443,53 +443,77 @@ button { color: inherit; }
 }
 .park-forecast-button:hover { background: #a3f587; }
 
-/* ลดความกว้างคอลัมน์และระยะห่างเมื่อแสดงผลบนแท็บเล็ต */
+/* ซ้อนแผนที่กับแผงเครื่องมือบนแท็บเล็ต ไม่บีบให้อยู่ในคอลัมน์แคบ */
 @media (max-width: 900px) {
-  .workspace { grid-template-columns: minmax(0, 1fr) 350px; }
-  .panel-intro { padding: 20px 17px 15px; }
-  .tab-panel { padding: 20px 17px; }
+  html, body { height: auto; min-height: 100%; }
+  body { overflow-x: hidden; overflow-y: auto; }
+  .topbar { min-height: 64px; height: auto; flex-wrap: wrap; padding: 10px 20px; }
+  .topbar-caption { display: none; }
+  .topbar-link { margin-left: auto; }
+  .workspace {
+    height: auto;
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
+    display: flex;
+    flex-direction: column;
+  }
+  .map-panel { flex: 0 0 auto; height: clamp(280px, 42vh, 440px); }
+  .side-panel { flex: 0 0 auto; height: min(620px, 72vh); min-height: 480px; border-top: 1px solid var(--line); border-left: 0; }
+  .panel-intro { padding: 20px 22px 15px; }
+  .tab-panel { padding: 20px 22px; }
 }
 
-/* เปลี่ยนเป็นแผนที่ด้านบนและแผงเครื่องมือด้านล่างบนหน้าจอมือถือ */
+/* จัดแผนที่ เมนู และแชตให้ใช้งานได้บนหน้าจอโทรศัพท์ */
 @media (max-width: 700px) {
-  html, body { height: 100%; overflow: hidden; }
-  .topbar { height: 55px; padding: 0 14px; }
+  .topbar { min-height: 55px; height: auto; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
   .brand-mark { width: 30px; height: 30px; }
   .brand-name { font-size: 18px; }
-  .topbar-caption { display: none; }
-  .topbar-link, .topbar-status { padding: 6px 9px; font-size: 10px; }
-  .workspace { height: calc(100% - 55px); display: flex; flex-direction: column; }
-  .map-panel { flex: 0 0 43%; min-height: 225px; }
+  .topbar-status { display: none; }
+  .topbar-link { flex: 0 0 auto; padding: 7px 9px; font-size: 11px; }
+  .workspace { min-height: calc(100vh - 55px); min-height: calc(100dvh - 55px); }
+  .map-panel { height: clamp(230px, 38vh, 360px); height: clamp(230px, 38svh, 360px); min-height: 0; }
   .map-search { top: 12px; height: 41px; width: calc(100% - 28px); }
-  .map-caption { left: 10px; bottom: 10px; padding: 8px 10px; font-size: 10px; }
-  .map-credit { right: 4px; bottom: 2px; font-size: 8px; }
-  .side-panel { flex: 1 1 57%; min-height: 0; border-top: 1px solid var(--line); border-left: 0; box-shadow: 0 -10px 25px rgba(0, 0, 0, .15); }
+  .map-caption { left: 8px; right: 8px; bottom: 25px; width: fit-content; max-width: calc(100% - 16px); flex-wrap: wrap; gap: 7px; padding: 8px 10px; font-size: 11px; }
+  .caption-divider { display: none; }
+  .map-credit { right: 4px; bottom: 2px; font-size: 9px; }
+  .side-panel { height: clamp(480px, 68vh, 620px); height: clamp(480px, 68svh, 620px); min-height: 0; box-shadow: 0 -10px 25px rgba(0, 0, 0, .15); }
   .panel-intro { padding: 13px 16px 10px; }
-  .panel-intro h1 { font-size: 17px; }
-  .eyebrow { margin-bottom: 3px; font-size: 8px; }
-  .intro-copy { margin-top: 3px; font-size: 10px; }
+  .panel-intro h1 { font-size: 19px; }
+  .eyebrow, .section-kicker { margin-bottom: 4px; font-size: 10px; }
+  .intro-copy { margin-top: 3px; font-size: 12px; }
   .intro-icon { width: 32px; height: 32px; }
   .tabbar { margin: 0 12px; }
-  .tab { min-height: 35px; font-size: 11px; }
+  .tab { min-height: 42px; font-size: 13px; }
+  .tab-icon { font-size: 14px; }
   .tab-panel { padding: 16px 16px 14px; }
   .section-heading { margin-bottom: 15px; }
-  .section-heading h2, .chat-heading h2 { font-size: 16px; }
+  .section-heading h2, .chat-heading h2 { font-size: 18px; }
+  .section-heading p, .chat-heading p { font-size: 13px; }
   .field { margin-bottom: 11px; }
-  .field input { height: 39px; }
-  .btn-primary { min-height: 40px; }
+  .field label { font-size: 13px; }
+  .field input { height: 44px; font-size: 14px; }
+  .btn-primary { min-height: 44px; font-size: 14px; }
   .hint-card { margin-top: 12px; }
-  .side-footer { padding: 8px 14px; }
+  .hint-card, .recommend-detail { font-size: 12px; }
+  .region-chip, .recommend-action { font-size: 13px; }
+  .recommend-meta { font-size: 12px; }
+  .recommend-subtitle { font-size: 13px; }
+  .season-badge { font-size: 10px; }
+  .side-footer { padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); font-size: 11px; }
   .chat-heading { padding: 16px 16px 9px; }
   .chat-suggestions { padding: 0 14px 8px; }
+  .chat-suggestions button { padding: 8px 12px; font-size: 12px; }
   .chat-scroll { padding: 5px 14px 10px; }
+  .bubble { font-size: 13px; }
   .chat-input-row { padding: 9px 12px 11px; }
+  .chat-input-row input { height: 44px; font-size: 14px; }
+  .chat-send { width: 44px; height: 44px; }
   .leaflet-control-zoom { margin: 63px 10px 0 0 !important; }
 }
 
 /* ปรับรายละเอียดเพิ่มเติมสำหรับหน้าจอขนาดเล็กมาก */
 @media (max-width: 380px) {
-  .map-panel { flex-basis: 39%; }
-  .side-panel { flex-basis: 61%; }
+  html, body { min-width: 0; }
   .map-caption { gap: 6px; }
   .panel-intro { padding-left: 13px; padding-right: 13px; }
   .tabbar { margin: 0 9px; }
