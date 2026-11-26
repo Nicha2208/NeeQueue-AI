@@ -4,10 +4,3 @@ scikit-learn==1.7.2
 xgboost>=2.1,<4
 joblib>=1.4,<2
 python-dotenv>=1.0,<2
-requests
-google-genai
-google-generativeai
-flask
-fastapi
-uvicorn
-gunicorn
