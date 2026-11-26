@@ -2256,11 +2256,12 @@ class NeeQueueHandler(SimpleHTTPRequestHandler):
 
 # เปิด HTTP server เฉพาะเมื่อสั่งรัน server.py โดยตรง
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8000))
     print("Starting NeeQueue on http://localhost:8000")
     print(f"AI provider: Gemini · model: {MODEL} · fallbacks: {', '.join(GEMINI_FALLBACK_MODELS)}")
     if not _configured_api_keys():
         print("Set GEMINI_API_KEY or GEMINI_API_KEYS to enable AI chat.")
-    server = ThreadingHTTPServer(("0.0.0.0", 8000), NeeQueueHandler)
+    server = ThreadingHTTPServer(("0.0.0.0", port), NeeQueueHandler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
