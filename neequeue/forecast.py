@@ -496,7 +496,8 @@ def _cosine_similarity(first, second):
         return 0.0
     return dot / (norm_first * norm_second)
 
-
+#การแนะนำทางเลือก
+#_hidden_gems คัดทางเลือกจากระยะทาง ความคล้ายของสถานที่ และความหนาแน่น #ส่วนการแจ้งเตือนเกิดเมื่อสัดส่วนผู้เข้าชม เกิน 80% ของค่าความจุหรือค่าอ้างอิง
 def _hidden_gems(source_name, source, travel_date):
     """คัดอุทยาน Hidden ที่อยู่ในระยะ 350 กม. คล้ายอย่างน้อย 70% และใช้ความจุต่ำกว่า 70%"""
     candidates = []

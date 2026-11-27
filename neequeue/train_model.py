@@ -112,7 +112,7 @@ def _write_weather_cache(records, output_path):
     weather.to_csv(output_path, index=False, encoding="utf-8-sig")
     return weather.reset_index(drop=True)
 
-
+##แปลงข้อมูลจากตารางรายปีให้เป็น หนึ่งอุทยานต่อหนึ่งเดือน รวมถึงแปลงปีงบประมาณเป็นปีปฏิทิน
 def load_monthly_visitors(csv_path):
     """แปลงสถิติปีงบประมาณจากตารางกว้างเป็นระเบียนอุทยาน/เดือน"""
     data = pd.read_csv(csv_path, encoding="utf-8-sig")
@@ -256,7 +256,8 @@ def load_or_download_weather(park_names, output_path, refresh=False):
 
     return _write_weather_cache(records, output_path)
 
-
+## รวมข้อมูลผู้เข้าชมกับอากาศย้อนหลังจาก Open-Meteo และสร้างฟีเจอร์
+#ฟีเจอร์สำคัญ: อุทยาน จังหวัด จำนวนผู้เข้าชมเดือนเดียวกันปีก่อน (lag_12) อุณหภูมิ ปริมาณฝน จำนวนวันฝนตก และเดือนที่แปลง##
 def prepare_training_data(visitors, weather_daily):
     """รวมข้อมูลผู้เข้าชมกับอากาศและสร้างฟีเจอร์สำหรับฝึกโมเดล"""
     weather = weather_daily.copy()
@@ -332,7 +333,9 @@ def _score(actual, predicted):
         "r2": float(r2_score(actual, predicted)) if len(actual) > 1 else None,
     }
 
-
+#train_models เปรียบเทียบ Random Forest กับ XGBoost
+#แบ่งข้อมูลตามเวลา: ฝึกถึงปีงบประมาณ 2567, validation 2568, test 2569
+#เลือกโมเดลจาก MAE ของ validation ที่ต่ำที่สุด แล้วฝึกโมเดลสำหรับใช้งานใหม่ด้วยข้อมูลทั้งหมด
 def train_models(training, monthly_weather, model_path=MODEL_PATH, metrics_path=METRICS_PATH):
     """ฝึก เปรียบเทียบ และบันทึกโมเดลพร้อมรายงานผลประเมิน"""
     # แยกปีตามลำดับเวลาเพื่อกันข้อมูลอนาคตไหลเข้า train
