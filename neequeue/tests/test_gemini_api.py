@@ -298,7 +298,7 @@ class GeminiApiTests(unittest.TestCase):
         self.assertIn("ตอบเฉพาะเรื่องอุทยานแห่งชาติ", instruction)
         self.assertIn("2–3 ประโยค ไม่เกิน 4 บรรทัด", instruction)
         self.assertIn("จบประโยคให้สมบูรณ์", instruction)
-        self.assertIn("crowd_alert เป็น true ให้แนะนำทางเลือก", instruction)
+        self.assertIn("ให้ระบุเฉพาะชื่ออุทยาน", instruction)
         self.assertIn("ห้ามใช้ Markdown", instruction)
         self.assertIn("ห้ามคาดเดาหรือสร้างตัวเลขใหม่เองเด็ดขาด", instruction)
         self.assertIn("อ้างอิงเฉพาะค่าที่แนบใน JSON เท่านั้น", instruction)
@@ -587,9 +587,58 @@ class GeminiApiTests(unittest.TestCase):
                     with urlopen(request) as response:
                         payload = json.loads(response.read().decode("utf-8"))
 
-        self.assertIn("ระดับสูงมากครับ", payload["text"])
-        self.assertIn("ทางเลือกคนน้อยกว่า: ทับลาน 400 คน/วัน (40%)", payload["text"])
+        self.assertEqual(
+            payload["text"],
+            "เขาใหญ่ · 2026-11-27\n"
+            "คาดผู้เข้าชมประมาณ 4,736 คน/วันครับ\n"
+            "ทางเลือกคนน้อยกว่า: ทับลาน",
+        )
         self.assertNotIn("จากแบบ", payload["text"])
+
+    def test_simple_crowd_answer_replaces_verbose_gemini_response(self):
+        grounding = {
+            "supported": True,
+            "park": "เขาใหญ่",
+            "date": "2026-11-28",
+            "predicted_visitors_per_day": 13813,
+            "crowd_level": "สูงมาก",
+            "crowd_alert": True,
+            "unseen_alternatives": [{"park": "ทับลาน"}, {"park": "ปางสีดา"}],
+        }
+        messages = [{"role": "user", "content": "เขาใหญ่พรุ่งนี้คนเยอะไหม"}]
+        text = "13,813 คน/วัน ระดับสูงมาก Lag-12 ทับลาน 727 คน/วัน (48%)"
+
+        self.assertEqual(
+            server._ensure_grounded_crowd_answer(text, grounding, messages),
+            "เขาใหญ่ · 2026-11-28\n"
+            "คาดผู้เข้าชมประมาณ 13,813 คน/วันครับ\n"
+            "ทางเลือกคนน้อยกว่า: ทับลาน、ปางสีดา",
+        )
+        messages = [{"role": "user", "content": "เขาใหญ่พรุ่งนี้ประมาณกี่คน"}]
+        self.assertIn(
+            "คาดผู้เข้าชมประมาณ 13,813 คน/วันครับ",
+            server._ensure_grounded_crowd_answer(text, grounding, messages),
+        )
+
+        grounding["unseen_alternatives"] = []
+        self.assertEqual(
+            server._ensure_grounded_crowd_answer(text, grounding, messages),
+            "เขาใหญ่ · 2026-11-28\nคาดผู้เข้าชมประมาณ 13,813 คน/วันครับ",
+        )
+
+    def test_crowd_question_with_explicit_details_keeps_gemini_response(self):
+        grounding = {
+            "supported": True,
+            "crowd_level": "สูงมาก",
+            "crowd_alert": False,
+            "unseen_alternatives": [],
+        }
+        messages = [{"role": "user", "content": "คนเยอะไหม และสถิติย้อนหลังเป็นอย่างไร"}]
+        text = "ความหนาแน่นสูงมาก สถิติย้อนหลัง 23,000 คน/เดือน"
+
+        self.assertEqual(
+            server._ensure_grounded_crowd_answer(text, grounding, messages), text
+        )
 
     # ตรวจคำถามอากาศ การถามข้อมูลเพิ่ม และการปฏิเสธเมื่อไม่มีพยากรณ์จริง
     def test_chat_weather_uses_tmd_data_and_gives_it_to_gemini(self):
@@ -772,13 +821,12 @@ class GeminiApiTests(unittest.TestCase):
                     payload = json.loads(response.read().decode("utf-8"))
 
         self.assertEqual(payload["mode"], "local-fallback")
-        self.assertIn("1,234 คน/วัน", payload["text"])
-        self.assertIn("41%", payload["text"])
-        self.assertIn("ระดับสูงมากครับ", payload["text"])
-        self.assertIn("Lag-1 (2026-10): 23,000 คน/เดือน", payload["text"])
-        self.assertIn("Lag-12 (2025-11): 31,000 คน/เดือน", payload["text"])
-        self.assertIn("ทางเลือกคนน้อยกว่า: ทับลาน 400 คน/วัน (40%)", payload["text"])
-        self.assertNotIn("เกิน 41%", payload["text"])
+        self.assertEqual(
+            payload["text"],
+            "เขาใหญ่ · 2026-11-14\n"
+            "คาดผู้เข้าชมประมาณ 1,234 คน/วันครับ\n"
+            "ทางเลือกคนน้อยกว่า: ทับลาน",
+        )
 
     def test_grounded_chat_falls_back_when_llm_connection_fails(self):
         request = Request(
@@ -835,7 +883,7 @@ class GeminiApiTests(unittest.TestCase):
         self.assertNotIn("RESOURCE_EXHAUSTED", payload["text"])
         self.assertIn("ผาแต้ม ·", payload["text"])
         self.assertIn("คาดผู้เข้าชม", payload["text"])
-        self.assertIn("ค่าอ้างอิงจากสถิติย้อนหลัง", payload["text"])
+        self.assertNotIn("ค่าอ้างอิงจากสถิติย้อนหลัง", payload["text"])
 
 
 # เปิดตัวรันทดสอบ unittest เมื่อเรียกไฟล์นี้โดยตรง

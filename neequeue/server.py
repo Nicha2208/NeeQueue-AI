@@ -375,9 +375,9 @@ def chat_system_instruction(grounding_data=None):
         "ตอบตรงคำถาม ไม่ทักทายหรือสรุปซ้ำ ใช้ภาษาไทยธรรมดา 2–3 ประโยค ไม่เกิน 4 บรรทัด "
         "จบประโยคให้สมบูรณ์ ห้ามทิ้งท้ายเป็นคำค้าง "
         "ห้ามใช้ Markdown เช่น **ตัวหนา**, หัวข้อ, ตาราง หรือรายการยาว "
-        "คำถามความหนาแน่นให้สรุปจำนวนคนต่อวัน เปอร์เซ็นต์เทียบความจุ และระดับความหนาแน่นจาก JSON "
-        "ถ้า crowd_alert เป็น true ให้แนะนำทางเลือกจาก unseen_alternatives หนึ่งแห่ง "
-        "พร้อมจำนวนและเปอร์เซ็นต์ที่ระบุใน JSON; ถ้าไม่มีทางเลือกให้บอกสั้น ๆ "
+        "คำถามจำนวนคนทั่วไปให้ตอบจำนวนคนต่อวันโดยประมาณจาก JSON อย่างสั้น ๆ "
+        "ถ้ามีทางเลือกจาก unseen_alternatives ให้ระบุเฉพาะชื่ออุทยาน "
+        "ไม่ต้องระบุจำนวนคนหรือเปอร์เซ็นต์ของทางเลือก เว้นแต่ผู้ใช้ถามรายละเอียดเหล่านี้ "
         "กล่าวถึง Lag เฉพาะเมื่อผู้ใช้ถามสถิติย้อนหลัง "
         "ใช้คำว่าเปอร์เซ็นต์เป็นสัดส่วนของขีดความสามารถรองรับ ไม่ใช้คำว่าเกินจำนวนเปอร์เซ็นต์นั้น "
         "และห้ามเรียกขีดความสามารถว่าเป็นค่าทางธรรมชาติ "
@@ -1218,10 +1218,33 @@ def _ensure_grounded_crowd_answer(text, grounding_data, messages):
     latest_question = _message_question(messages).casefold()
     crowd_question = any(
         term in latest_question
-        for term in ("ความหนาแน่น", "คนเยอะ", "คนแน่น", "แน่นไหม", "ผู้เข้าชม", "crowd", "density")
+        for term in (
+            "ความหนาแน่น", "คนเยอะ", "คนแน่น", "แน่นไหม", "คนไหม",
+            "กี่คน", "จำนวนคน", "ผู้เข้าชม", "crowd", "density",
+        )
     )
     if not crowd_question:
         return text
+
+    detail_question = _is_weather_question(latest_question) or any(
+        term in latest_question
+        for term in (
+            "lag", "ย้อนหลัง", "สถิติ", "ปีก่อน", "เดือนก่อน", "ความจุ",
+            "ขีดความสามารถ", "เปอร์เซ็นต์", "%", "ระดับ", "เพราะ", "ทำไม",
+            "เส้นทาง", "เดินทาง", "เดินรถ",
+        )
+    )
+    if not detail_question:
+        answer = (
+            f"{grounding_data['park']} · {grounding_data['date']}\n"
+            f"คาดผู้เข้าชมประมาณ {grounding_data['predicted_visitors_per_day']:,} คน/วันครับ"
+        )
+        alternatives = grounding_data.get("unseen_alternatives", [])
+        if alternatives:
+            answer += "\nทางเลือกคนน้อยกว่า: " + "、".join(
+                item["park"] for item in alternatives[:2]
+            )
+        return answer
 
     ending = text.rstrip().rstrip(" .!?ฯๆ")
     incomplete = any(
@@ -2051,6 +2074,7 @@ class NeeQueueHandler(SimpleHTTPRequestHandler):
         except HTTPError as error:
             send_json(self, error.code, {"error": upstream_error_message(error)})
         except URLError as error:
+            #อ่านชื่ออุทยานและวันที่จาก JSON
             send_json(self, 502, {"error": f"Could not connect to Gemini API: {error.reason}"})
         except (TimeoutError, json.JSONDecodeError) as error:
             send_json(self, 502, {"error": f"Invalid or timed out response from Gemini API: {error}"})

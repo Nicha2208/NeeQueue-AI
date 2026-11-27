@@ -374,7 +374,11 @@ def _load_model_bundle():
     _MODEL_BUNDLE = bundle
     return bundle
 
-
+#เมื่อใช้โมเดล _historical_model_estimate จะ:
+    #นำยอดผู้เข้าชมเดือนเดียวกันปีก่อนและข้อมูลอากาศเฉลี่ยย้อนหลังมาเป็นฟีเจอร์
+    #ให้โมเดลทำนายจำนวนผู้เข้าชม รายเดือน
+    #แปลงเป็นค่าเฉลี่ย รายวัน
+    #ปรับตามประเภทวัน เช่น วันธรรมดาหรือวันหยุด
 def _historical_model_estimate(park_name, park, travel_date, day_index):
     """ทำนายยอดรายเดือนด้วยโมเดล แล้วปรับเป็นยอดรายวันตามประเภทวันที่เลือก"""
     bundle = _load_model_bundle()
