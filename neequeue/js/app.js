@@ -126,6 +126,12 @@ function switchTab(n) {
 }
 
 // สร้างการ์ดพยากรณ์ที่มีทั้งข้อมูลอากาศ ความหนาแน่น และรายการทางเลือก
+// forecast: ข้อมูลพยากรณ์อุทยานที่ได้จาก API
+// forecast.park: ข้อมูลอุทยาน (name, province)
+// forecast.date: วันที่พยากรณ์
+// forecast.day_type: ประเภทวัน (เช่น วันธรรมดา วันหยุด)
+// forecast.travel_weather: ข้อมูลพยากรณ์อากาศจริง (condition, temperature_min_c, temperature_max_c, rain_probability_percent, rainfall_mm, wind_speed_kmh, source, forecast_area, updated_at)
+// forecast.travel_weather_error: ข้อความแสดงข้อผิดพลาดเมื่อไม่สามารถดึงพยากรณ์อากาศได้
 function renderForecastResult(forecast) {
   const resultEl = document.getElementById("w1-result");
   // ใช้ textContent สำหรับข้อความและ DOM API เพื่อไม่แทรกค่าพยากรณ์เป็น HTML โดยตรง

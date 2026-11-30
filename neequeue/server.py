@@ -2070,6 +2070,7 @@ class NeeQueueHandler(SimpleHTTPRequestHandler):
             send_json(self, 400, {"error": str(error)})
         except RuntimeError as error:
             status = 503 if "GEMINI_API_KEY is not configured" in str(error) else 502
+            #ตรวจคำถามและเตรียมข้อมูลที่เกี่ยวข้อง เช่น ผลพยากรณ์
             send_json(self, status, {"error": str(error)})
         except HTTPError as error:
             send_json(self, error.code, {"error": upstream_error_message(error)})
